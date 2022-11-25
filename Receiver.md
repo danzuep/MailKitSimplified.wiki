@@ -30,16 +30,20 @@ An email receiver must have a IMAP host address, a network credential (unless yo
 To download full emails with attachments and everything: 
 
 ```csharp
-var mimeMessages = await imapReceiver.ReadMail.Skip(0).Take(10)
-    .GetMimeMessagesAsync();
+var mimeMessages = await imapReceiver.ReadMail
+    .Skip(0).Take(10).GetMimeMessagesAsync();
 ```
 
-To just download email parts you want to use:
+The Take() method overrides the default limit of 250 results.
+
+To just download the email parts you want to use:
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadFrom("INBOX/My Subfolder")
-    .GetMessageSummariesAsync(MessageSummaryItems.InternalDate);
+    .GetMessageSummariesAsync(MessageSummaryItems.UniqueId);
 ```
+
+Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
 
 Further examples (how to set up MailKit IMAP server logs etc.) can be found in the [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples) and [tests](https://github.com/danzuep/MailKitSimplified/tree/main/tests/MailKitSimplified.Receiver.Tests) folders on [GitHub](https://github.com/danzuep/MailKitSimplified).
 
