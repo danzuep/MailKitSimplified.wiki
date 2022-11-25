@@ -1,27 +1,63 @@
-# MailKitSimplified
+# MailKitSimplified [![Development](https://github.com/danzuep/MailKitSimplified/actions/workflows/development.yml/badge.svg)](https://github.com/danzuep/MailKitSimplified/actions/workflows/development.yml) [![Release](https://github.com/danzuep/MailKitSimplified/actions/workflows/release.yml/badge.svg)](https://github.com/danzuep/MailKitSimplified/actions/workflows/release.yml)
 
 Sending and receiving emails sounds simple, after all, electronic mail existed [decades](https://en.wikipedia.org/wiki/History_of_email) before the [Internet](https://en.wikipedia.org/wiki/History_of_the_Internet). If you're looking for an all-in-one .NET solution for email, you'll quickly discover [MailKit](https://github.com/jstedfast/MailKit) is recommended by even the likes of [Microsoft](https://learn.microsoft.com/en-us/dotnet/api/system.net.mail.smtpclient?view=net-6.0#remarks) due to how it implements the [RFC standard](https://www.rfc-editor.org/rfc/rfc2822). Unfortunately the downside of doing it all is that MailKit can be difficult to [set up](https://github.com/jstedfast/MailKit#using-mailkit) [and use](https://github.com/jstedfast/MimeKit/blob/master/FAQ.md#messages-1), especially the first time you go to try something like [working with attachments](https://github.com/jstedfast/MimeKit/blob/master/FAQ.md#q-how-do-i-tell-if-a-message-has-attachments) or [writing a reply](https://github.com/jstedfast/MimeKit/blob/master/FAQ.md#q-how-do-i-reply-to-a-message). The aim of this package is to make sending and receiving emails as simple as possible!
 
-## SMTP with MailKitSimplified.Sender
+## SMTP with MailKitSimplified.Sender [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Sender.svg)](https://nuget.org/packages/MailKitSimplified.Sender) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Sender.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Sender)
 
-Sending an email is now as easy as:
+Sending an email with MailKitSimplified.Sender is as easy as:
 
 ```csharp
-using var smtpSender = SmtpSender.Create("localhost")
+using var smtpSender = SmtpSender.Create("localhost");
 await smtpSender.WriteEmail.To("test@localhost").SendAsync();
 ```
 
-## IMAP with MailKitSimplified.Receiver
+## IMAP with MailKitSimplified.Receiver [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Receiver.svg)](https://nuget.org/packages/MailKitSimplified.Receiver) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Receiver.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Receiver)
 
-Receiving emails is now as easy as:
+Receiving emails with MailKitSimplified.Receiver is as easy as:
 
 ```csharp
-using var imapReceiver = ImapReceiver.Create("imap.example.com")
-var mimeMessages = await imapReceiver.ReadFrom("INBOX").GetMimeMessagesAsync();
+using var imapReceiver = ImapReceiver.Create("localhost");
+var mimeMessages = await imapReceiver.ReadMail.GetMimeMessagesAsync();
 ```
 
 ## Example Usage
 
-Examples of more advanced features like a hosted service or an ASP.NET API can be found in the [GitHub](https://github.com/danzuep/MailKitSimplified) [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples).
- * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
- * [MailKitSimplified.Receiver wiki](https://github.com/danzuep/MailKitSimplified/wiki/Receiver)
+The examples above will actually work with no other setup if you use something like [smtp4dev](https://github.com/rnwood/smtp4dev), but below are some more realistic examples.
+
+### Sending Mail
+
+```csharp
+using var smtpSender = SmtpSender.Create("mail.example.com:587")
+    .SetCredential("U5ern@m3", "P455w0rd")
+    .SetProtocolLog("Logs/SmtpClient.txt");
+await smtpSender.WriteEmail
+    .From("my.name@example.com")
+    .To("YourName@example.com")
+    .Bcc("admin@example.com")
+    .Subject("Hello World")
+    .BodyHtml("<p>Hi</p>")
+    .Attach("appsettings.json")
+    .TryAttach(@"Logs\ImapClient.txt")
+    .SendAsync();
+```
+
+See the [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender) for more information.
+
+### Receiving Mail
+
+```csharp
+using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
+    .SetCredential("U5ern@m3", "P455w0rd")
+    .SetProtocolLog("Logs/ImapClient.txt");
+var messageSummaries = await imapReceiver.ReadFrom("INBOX")
+    .GetMessageSummariesAsync(MessageSummaryItems.Envelope);
+var mimeMessages = await imapReceiver.ReadFrom("INBOX/Subfolder")
+    .Skip(0).Take(10).GetMimeMessagesAsync();
+```
+
+By default the receiver will only return the first 250 results as that's what many other clients do, but you can override that with the Take() method.
+See the [MailKitSimplified.Receiver wiki](https://github.com/danzuep/MailKitSimplified/wiki/Receiver) for more information.
+
+### See Also
+
+Examples of things like dependency injection, a hosted service, or an ASP.NET API can also be found in the [GitHub](https://github.com/danzuep/MailKitSimplified) [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples).
