@@ -3,13 +3,13 @@
 
 ### Installation [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Sender.svg)](https://nuget.org/packages/MailKitSimplified.Sender) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Sender.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Sender)
 
-#### NuGet
+#### Package Manager Console
 
 ```powershell
 Install-Package MailKitSimplified.Sender # -Version x.x.x
 ```
 
-### .NET CLI
+#### .NET CLI Console
 
 ```powershell
 dotnet add package MailKitSimplified.Sender # --version x.x.x
