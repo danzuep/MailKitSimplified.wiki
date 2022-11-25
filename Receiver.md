@@ -1,0 +1,102 @@
+
+## MailKitSimplified.Receiver Usage
+
+### Installation [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Receiver.svg)](https://nuget.org/packages/MailKitSimplified.Receiver) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Receiver.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Receiver)
+
+#### NuGet
+
+```powershell
+Install-Package MailKitSimplified.Receiver # -Version x.x.x
+```
+
+### .NET CLI
+
+```powershell
+dotnet add package MailKitSimplified.Receiver # --version x.x.x
+```
+
+### Setup
+
+If you're not familiar with dependency injection then you can specify the IMAP host address like this:
+
+```csharp
+using var imapReceiver = ImapReceiver.Create("imap.example.com").SetPort(143).SetCredential("U5ern@m3", "P455w0rd");
+```
+
+An email receiver must have a IMAP host address, a network credential (unless you're using something like [smtp4dev](https://github.com/rnwood/smtp4dev)), and sometimes a port number, but leaving the port as the default value of 0 will normally choose the right port automatically (e.g. 143, 993). Use SetProtocolLog("") to quickly debug with detailed logging to the console, or use something like SetProtocolLog("Logs/ImapClient.txt") to output logs to a file.
+
+### Receiving Mail
+
+To download full emails with attachments and everything: 
+
+```csharp
+var mimeMessages = await imapReceiver.ReadMail.Skip(0).Take(10)
+    .GetMimeMessagesAsync();
+```
+
+To just download email parts you want to use:
+
+```csharp
+var messageSummaries = await imapReceiver.ReadFrom("INBOX/My Subfolder")
+    .GetMessageSummariesAsync(MessageSummaryItems.InternalDate);
+```
+
+Further examples (how to set up MailKit IMAP server logs etc.) can be found in the [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples) and [tests](https://github.com/danzuep/MailKitSimplified/tree/main/tests/MailKitSimplified.Receiver.Tests) folders on [GitHub](https://github.com/danzuep/MailKitSimplified).
+
+### MailKitSimplified.Receiver Dependency Injection
+
+[Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
+
+```csharp
+using MailKitSimplified.Receiver;
+
+IHost host = Host.CreateDefaultBuilder(args)
+    .ConfigureServices((context, services) =>
+    {
+        services.AddHostedService<ExampleNamespace.EmailService>();
+        services.AddMailKitSimplifiedEmailReceiver(context.Configuration);
+    })
+    .Build();
+
+await host.RunAsync();
+```
+
+You'll also need the following in appsettings.json:
+
+```json
+{
+  "EmailReceiver": {
+    "MailFolderName": "INBOX",
+    "ImapHost": "localhost",
+    "ImapPort": 143,
+    "ImapCredential": {
+      "UserName": "",
+      "Password": ""
+    },
+    "ProtocolLog": "Logs\\ImapClient.txt"
+  },
+}
+```
+
+Now you can use the fully configured IImapReceiver or IMailReader anywhere you want with no other setup! For example:
+
+```csharp
+public class EmailService
+{
+    private readonly IMailReader _readEmail;
+
+    public EmailService(IMailReader readEmail) {
+        _readEmail = readEmail;
+    }
+}
+```
+
+That's how receiving emails can become as simple as one line of code.
+
+```csharp
+var mimeMessages = await _readEmail.Skip(0).Take(10).GetMimeMessagesAsync();
+```
+
+### See Also
+ * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
+ * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
