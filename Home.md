@@ -49,13 +49,17 @@ See the [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimpli
 using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
     .SetCredential("U5ern@m3", "P455w0rd")
     .SetProtocolLog("Logs/ImapClient.txt");
-var messageSummaries = await imapReceiver.ReadFrom("INBOX")
-    .GetMessageSummariesAsync(MessageSummaryItems.Envelope);
-var mimeMessages = await imapReceiver.ReadFrom("INBOX/Subfolder")
+var mimeMessages = await imapReceiver.ReadFrom("INBOX")
     .Skip(0).Take(10).GetMimeMessagesAsync();
 ```
 
-By default the receiver will only return the first 250 results as that's what many other clients do, but you can override that with the Take() method.
+To just download the email parts you want to use:
+
+```csharp
+var messageSummaries = await imapReceiver.ReadFrom("INBOX/Subfolder")
+    .GetMessageSummariesAsync(MessageSummaryItems.UniqueId);
+```
+
 See the [MailKitSimplified.Receiver wiki](https://github.com/danzuep/MailKitSimplified/wiki/Receiver) for more information.
 
 ### See Also
