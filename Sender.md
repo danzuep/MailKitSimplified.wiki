@@ -73,7 +73,7 @@ IHost host = Host.CreateDefaultBuilder(args)
 await host.RunAsync();
 ```
 
-You'll also need the following in appsettings.json:
+You'll also need the following in appsettings.json (check Properties -> Copy to Output Directory -> Copy if newer):
 
 ```json
 {
