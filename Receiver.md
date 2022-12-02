@@ -3,9 +3,9 @@
 
 ### Installation [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Receiver.svg)](https://nuget.org/packages/MailKitSimplified.Receiver) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Receiver.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Receiver)
 
-NuGet: > `Install-Package MailKitSimplified.Receiver # -Version x.x.x`
+Package Manager Console: > `Install-Package MailKitSimplified.Receiver # -Version x.x.x`
 
-.NET CLI: > `dotnet add package MailKitSimplified.Receiver # --version x.x.x`
+.NET CLI Console: > `dotnet add package MailKitSimplified.Receiver # --version x.x.x`
 
 ### Setup
 
@@ -14,11 +14,10 @@ If you're not familiar with dependency injection then you can specify the IMAP h
 ```csharp
 using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
     .SetCredential("U5ern@m3", "P455w0rd")
-    .SetProtocolLog("Logs/ImapClient.txt")
-    .SetFolder("INBOX/Subfolder");
+    .SetFolder("INBOX/My Subfolder");
 ```
 
-An email receiver must have a IMAP host address, a network credential (unless you're using something like [smtp4dev](https://github.com/rnwood/smtp4dev)), and sometimes a port number, but leaving the port as the default value of 0 will normally choose the right port automatically (e.g. 143, 993). Use SetProtocolLog("") to quickly debug with detailed logging to the console, or use something like SetProtocolLog("Logs/ImapClient.txt") to output logs to a file.
+An email receiver must have a IMAP host address and a network credential, leaving out the port number will normally choose the right port automatically (e.g. 143 or 993). Use SetProtocolLog("console") to quickly debug with detailed logging to the console, or SetProtocolLog("Logs/ImapClient.txt") to output logs to a file.
 
 ### Receiving Mail
 
@@ -34,7 +33,7 @@ The Take() method overrides the default limit of 250 results.
 To just download the email parts you want to use:
 
 ```csharp
-var messageSummaries = await imapReceiver.ReadFrom("INBOX/My Subfolder")
+var messageSummaries = await imapReceiver.ReadFrom("INBOX")
     .GetMessageSummariesAsync(MessageSummaryItems.UniqueId);
 ```
 
@@ -63,7 +62,7 @@ await host.RunAsync();
 You could choose to configure the services manually, but I think appsettings.json is better:
 
 ```csharp
-services.AddEmailReceiverOptions(o => { o.ImapHost = "localhost"; o.ImapPort = 25; });
+services.AddEmailReceiverOptions(o => { o.ImapHost = "localhost"; o.ImapPort = 143; });
 services.AddFolderMonitorOptions(o => { o.IdleMinutes = 9; });
 ```
 
@@ -73,11 +72,11 @@ Add the following in appsettings.json (check Properties -> Copy to Output Direct
 {
   "EmailReceiver": {
     "MailFolderName": "INBOX",
-    "ImapHost": "localhost",
-    "ImapPort": 143,
+    "ImapHost": "imap.example.com",
+    "ImapPort": 993,
     "ImapCredential": {
-      "UserName": "",
-      "Password": ""
+      "UserName": "user@example.com",
+      "Password": "4pp1icati0nP455w0rd"
     },
     "ProtocolLog": "Logs\\ImapClient.txt"
   },
@@ -120,3 +119,4 @@ It never used to be that easy, you're welcome 🥲.
 ### See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
+ * [IMAP test environment](https://github.com/rnwood/smtp4dev)
