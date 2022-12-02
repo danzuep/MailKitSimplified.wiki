@@ -3,27 +3,20 @@
 
 ### Installation [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Sender.svg)](https://nuget.org/packages/MailKitSimplified.Sender) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Sender.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Sender)
 
-#### Package Manager Console
+Package Manager Console: > `Install-Package MailKitSimplified.Sender # -Version x.x.x`
 
-```powershell
-Install-Package MailKitSimplified.Sender # -Version x.x.x
-```
-
-#### .NET CLI Console
-
-```powershell
-dotnet add package MailKitSimplified.Sender # --version x.x.x
-```
+.NET CLI Console: > `dotnet add package MailKitSimplified.Sender # --version x.x.x`
 
 ### Setup
 
 If you're not familiar with dependency injection then you can specify the SMTP host address like this:
 
 ```csharp
-using var smtpSender = SmtpSender.Create("smtp.example.com").SetPort(25);
+using var smtpSender = SmtpSender.Create("smtp.example.com:587")
+    .SetCredential("U5ern@m3", "P455w0rd");
 ```
 
-An email sender must have a SMTP host address, and sometimes a port number, but leaving the port as the default value of 0 will normally choose the right port automatically (e.g. 25, 587). Most companies use LDAP or something similar for behind-the-scenes authentication, but if not you can specify a network credential too. Use SetProtocolLog("") to quickly debug with detailed logging to the console, or use something like SetProtocolLog("Logs/SmtpClient.txt") to output logs to a file.
+An email sender must have a SMTP host address, leaving out the port number will normally choose the right port automatically (e.g. 25 or 587). If you're sending email from inside a company network then you shouldn't need to specify a credential. Use SetProtocolLog("console") if you want to see all the client and server messages on the terminal, or SetProtocolLog("Logs/SmtpClient.txt") if you want them saved.
 
 ### Sending Mail
 
@@ -32,7 +25,7 @@ await smtpSender.WriteEmail
     .From("my.name@example.com")
     .To("YourName@example.com")
     .Subject("Hello World")
-    .Attach(@"C:\Temp\EmailClientSmtp.log")
+    .Attach("appsettings.json")
     .SendAsync();
 ```
 
@@ -47,7 +40,7 @@ bool isSent = await smtpSender.WriteEmail
     .Subject($"Hello at {DateTime.Now}!")
     .BodyText("Optional text/plain content.")
     .BodyHtml("Optional text/html content.<br/>")
-    .TryAttach("C:/Temp/attachment1.txt", "C:/Temp/attachment2.pdf")
+    .TryAttach("C:/Temp/attachment1.txt", @"C:\Temp\attachment2.pdf")
     .TrySendAsync();
 
 _logger.LogInformation("Email {result}.", isSent ? "sent" : "failed to send");
@@ -55,7 +48,7 @@ _logger.LogInformation("Email {result}.", isSent ? "sent" : "failed to send");
 
 Further examples (how to set up MailKit SMTP server logs etc.) can be found in the [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples) and [tests](https://github.com/danzuep/MailKitSimplified/tree/main/tests/MailKitSimplified.Sender.Tests) folders on [GitHub](https://github.com/danzuep/MailKitSimplified).
 
-### MailKitSimplified.Sender Dependency Injection
+### Dependency Injection
 
 [Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
 
@@ -73,15 +66,29 @@ IHost host = Host.CreateDefaultBuilder(args)
 await host.RunAsync();
 ```
 
-You'll also need the following in appsettings.json (check Properties -> Copy to Output Directory -> Copy if newer):
+You could choose to configure the services manually, but I think appsettings.json is better:
+
+```csharp
+services.AddEmailSenderOptions(o => { o.SmtpHost = "localhost"; o.SmtpPort = 25; });
+```
+
+Add the following in appsettings.json (check Properties -> Copy to Output Directory -> Copy if newer):
 
 ```json
 {
-  "EmailSender:SmtpHost": "smtp.example.com",
+  "EmailSender": {
+    "SmtpHost": "smtp.example.com",
+    "SmtpPort": 587,
+    "SmtpCredential": {
+      "UserName": "",
+      "Password": ""
+    },
+    "ProtocolLog": "Logs\\SmtpClient.txt"
+  },
 }
 ```
 
-Other optional settings include SmtpPort, ProtocolLog, SmtpCredential:UserName and SmtpCredential:Password.
+The only required setting is SmtpHost, so you could just do: `"EmailSender:SmtpHost": "smtp.example.com",` instead.
 
 Now you can use the fully configured ISmtpSender or IEmailWriter anywhere you want with no other setup! For example:
 
