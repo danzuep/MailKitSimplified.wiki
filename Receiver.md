@@ -42,7 +42,7 @@ Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_Me
 
 Further examples (how to set up MailKit IMAP server logs etc.) can be found in the [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples) and [tests](https://github.com/danzuep/MailKitSimplified/tree/main/tests/MailKitSimplified.Receiver.Tests) folders on [GitHub](https://github.com/danzuep/MailKitSimplified).
 
-### MailKitSimplified.Receiver Dependency Injection
+### Dependency Injection
 
 [Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
 
