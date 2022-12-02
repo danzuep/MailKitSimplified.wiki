@@ -112,3 +112,4 @@ await _writeEmail.To("test@localhost").SendAsync();
 ### See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Receiver wiki](https://github.com/danzuep/MailKitSimplified/wiki/Receiver)
+ * [SMTP test environment](https://github.com/rnwood/smtp4dev)
