@@ -13,11 +13,12 @@ If you're not familiar with dependency injection then you can specify the IMAP h
 
 ```csharp
 using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
-    .SetCredential("U5ern@m3", "P455w0rd")
+    .SetCredential("user@example.com", "App1icati0nP455w0rd")
+    .SetProtocolLog("Logs/ImapClient.txt")
     .SetFolder("INBOX/My Subfolder");
 ```
 
-An email receiver must have a IMAP host address and a network credential, leaving out the port number will normally choose the right port automatically (e.g. 143 or 993). Use SetProtocolLog("console") to quickly debug with detailed logging to the console, or SetProtocolLog("Logs/ImapClient.txt") to output logs to a file.
+An email receiver must have a IMAP host address and a network credential, leaving out the port number will normally choose the right port automatically (e.g. 143 or 993). Use SetProtocolLog("console") to quickly debug with detailed logging to the console.
 
 ### Receiving Mail
 
@@ -25,16 +26,24 @@ To download full emails with attachments and everything:
 
 ```csharp
 var mimeMessages = await imapReceiver.ReadMail
-    .Skip(0).Take(10, continuous: true).GetMimeMessagesAsync();
+    .Skip(0).Take(250, continuous: true)
+    .GetMimeMessagesAsync();
 ```
 
-The Take() method overrides the default limit of 250 results.
+The Skip() and Take() methods are optional, but they allow you to specify a range of message instead of potentially downloading thousands of emails, something that could take a very long time. You should always use a CancellationToken, especially if you don't set Take to a small number.
 
-To just download the email parts you want to use:
+To just download the email parts you want to use (UniqueId is very fast so all results are returned):
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadFrom("INBOX")
     .GetMessageSummariesAsync(MessageSummaryItems.UniqueId);
+```
+
+To query the SMTP server and get unique IDs for the top 250 emails:
+
+```csharp
+var uids = await imapReceiver.MailFolderClient
+    .SearchAsync(SearchQuery.All);
 ```
 
 Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
@@ -114,7 +123,13 @@ await new MailFolderMonitor(imapReceiver).SetMessageSummaryParts(MessageSummaryI
     .IdleAsync();
 ```
 
-It never used to be that easy, you're welcome 🥲.
+If you're happy with the defaults then it's even easier:
+
+```csharp
+await imapReceiver.MonitorFolder.OnMessageArrival((m) => OnArrivalAsync(m)).IdleAsync();
+```
+
+One line of code! It never used to be that easy, you're welcome 🥲.
 
 ### See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
