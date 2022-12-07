@@ -34,8 +34,8 @@ The examples above will actually work with no other setup if you use something l
 ### Sending Mail
 
 ```csharp
-using var smtpSender = SmtpSender.Create(""smtp.example.com:587")
-    .SetCredential("user@gmail.com", "App1icati0nP455w0rd")
+using var smtpSender = SmtpSender.Create("smtp.example.com:587")
+    .SetCredential("user@example.com", "App1icati0nP455w0rd")
     .SetProtocolLog("Logs/SmtpClient.txt");
 await smtpSender.WriteEmail
     .From("my.name@example.com")
@@ -54,11 +54,11 @@ See the [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimpli
 
 ```csharp
 using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
-    .SetCredential("user@gmail.com", "App1icati0nP455w0rd")
+    .SetCredential("user@example.com", "App1icati0nP455w0rd")
     .SetProtocolLog("Logs/ImapClient.txt")
-    .SetFolder("INBOX/Subfolder")
-    .Skip(0).Take(10, continuous: true);
-var mimeMessages = await imapReceiver
+    .SetFolder("INBOX/Subfolder");
+var mimeMessages = await imapReceiver.ReadMail
+    .Skip(0).Take(10, continuous: true)
     .GetMimeMessagesAsync();
 ```
 
@@ -69,7 +69,7 @@ var messageSummaries = await imapReceiver.ReadFrom("INBOX")
     .GetMessageSummariesAsync(MessageSummaryItems.UniqueId);
 ```
 
-To asynchronously monitor the mail folder for incoming messages:
+To asynchronously monitor the mail folder for incoming messages (using OnArrivalAsync):
 
 ```csharp
 await new MailFolderMonitor(imapReceiver).SetMessageSummaryParts()
