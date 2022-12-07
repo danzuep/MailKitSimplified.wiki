@@ -92,15 +92,15 @@ Add the following in appsettings.json (check Properties -> Copy to Output Direct
 }
 ```
 
-Now you can use the fully configured IImapReceiver or IMailReader anywhere you want with no other setup! For example:
+Now you can use the fully configured IImapReceiver, IMailFolderReader, or IMailReader anywhere you want with no other setup! For example:
 
 ```csharp
 public class EmailService
 {
-    private readonly IMailReader _readEmail;
+    private readonly IMailFolderReader _readMail;
 
-    public EmailService(IMailReader readEmail) {
-        _readEmail = readEmail;
+    public EmailService(IMailFolderReader readMail) {
+        _readMail = readMail;
     }
 }
 ```
@@ -108,12 +108,12 @@ public class EmailService
 That's how receiving emails can become as simple as one line of code.
 
 ```csharp
-var mimeMessages = await _readEmail.Skip(0).Take(10).GetMimeMessagesAsync();
+var mimeMessages = await _readMail.Take(10).GetMimeMessagesAsync();
 ```
 
 ### Mail Folder Idle Monitor
 
-To asynchronously monitor the mail folder for incoming messages (Set method values shown are the defaults for each method):
+To asynchronously monitor the mail folder for incoming messages:
 
 ```csharp
 await new MailFolderMonitor(imapReceiver).SetMessageSummaryParts(MessageSummaryItems.Envelope)
@@ -123,7 +123,7 @@ await new MailFolderMonitor(imapReceiver).SetMessageSummaryParts(MessageSummaryI
     .IdleAsync();
 ```
 
-If you're happy with the defaults then it's even easier:
+The values shown above are the default method override values, the de-factro FolderMonitorOptions are UniqueId, false, 9, and 3 respectively. If you're happy with the latter then using MailFolderMonitor is even easier:
 
 ```csharp
 await imapReceiver.MonitorFolder.OnMessageArrival((m) => OnArrivalAsync(m)).IdleAsync();
