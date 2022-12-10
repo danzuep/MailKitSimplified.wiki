@@ -116,8 +116,8 @@ var mimeMessages = await _readMail.Take(10).GetMimeMessagesAsync();
 To asynchronously monitor the mail folder for incoming messages:
 
 ```csharp
-await new MailFolderMonitor(imapReceiver).SetMessageSummaryParts(MessageSummaryItems.Envelope)
-    .SetProcessMailOnConnect(true).SetIdleMinutes(29).SetMaxRetries(1)
+await new MailFolderMonitor(imapReceiver).SetMessageSummaryItems(MessageSummaryItems.Envelope)
+    .SetIgnoreExistingMailOnConnect(true).SetIdleMinutes(29).SetMaxRetries(1)
     .OnMessageArrival((messageSummary) => OnArrivalAsync(messageSummary))
     .OnMessageDeparture((messageSummary) => OnDepartureAsync(messageSummary))
     .IdleAsync();
