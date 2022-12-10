@@ -85,10 +85,22 @@ Add the following in appsettings.json (check Properties -> Copy to Output Direct
     "ImapPort": 993,
     "ImapCredential": {
       "UserName": "user@example.com",
-      "Password": "4pp1icati0nP455w0rd"
+      "Password": "App1icati0nP455w0rd"
     },
     "ProtocolLog": "Logs\\ImapClient.txt"
   },
+  "FolderMonitor": {
+    "IgnoreExistingMailOnConnect": false,
+    "MessageSummaryItems": "None",
+    "IdleMinutes": 9,
+    "MaxRetries": 3
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "MailKitSimplified.Receiver.Services.MailKitProtocolLogger": "Debug"
+    }
+  }
 }
 ```
 
