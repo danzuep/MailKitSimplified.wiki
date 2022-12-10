@@ -141,7 +141,27 @@ The values shown above are the default method override values, the de-factro Fol
 await imapReceiver.MonitorFolder.OnMessageArrival((m) => OnArrivalAsync(m)).IdleAsync();
 ```
 
-One line of code! It never used to be that easy, you're welcome 🥲.
+One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/master/Documentation/Examples/ImapIdleExample.cs)! It never used to be that easy.
+
+### Replying To Emails
+
+Here's how to download an email and reply to it:
+
+```csharp
+var mimeMessages = await _imapReceiver.ReadMail.Take(1).GetMimeMessagesAsync();
+var mimeReply = mimeMessages.Single().GetReplyMessage("<p>Reply here.</p>", addRecipients: true);
+```
+
+To only download the email parts you want to use:
+
+```csharp
+var messageSummaries = await imapReceiver.ReadMail.Take(1).GetMessageSummariesAsync();
+var mimeReply = await messageSummaries.Single().GetReplyMessageAsync("<p>Reply here.</p>");
+mimeReply.From.Add(new MailboxAddress("", "from@localhost"));
+mimeReply.To.Add(new MailboxAddress("", "to@localhost"));
+```
+
+One line of code instead of [238](https://github.com/jstedfast/MimeKit/blob/master/FAQ.md#q-how-do-i-reply-to-a-message)! It never used to be that easy.
 
 ### See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
