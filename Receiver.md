@@ -138,10 +138,26 @@ await new MailFolderMonitor(imapReceiver).SetMessageSummaryItems(MessageSummaryI
 The values shown above are the default method override values, the de-factro FolderMonitorOptions are UniqueId, false, 9, and 3 respectively. If you're happy with the latter then using MailFolderMonitor is even easier:
 
 ```csharp
-await imapReceiver.MonitorFolder.OnMessageArrival((m) => OnArrivalAsync(m)).IdleAsync();
+await imapReceiver.MonitorFolder.OnMessageArrival(ForwardMessageAsync).IdleAsync();
 ```
 
 One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/master/Documentation/Examples/ImapIdleExample.cs)! It never used to be that easy.
+
+### Forwarding Emails
+
+Here's how to forward an email:
+
+```csharp
+async Task ForwardMessageAsync(IMessageSummary messageSummary)
+{
+    var mimeForward = await messageSummary.GetForwardMessageAsync(
+        "<p>FYI.</p>", includeMessageId: true);
+    mimeForward.From.Add("from@example.com");
+    mimeForward.To.Add("to@example.com");
+    _logger.LogInformation($"Reply: \r\n{mimeForward.HtmlBody}");
+    await _smtpSender.SendAsync(mimeForward); //cancellationToken
+}
+```
 
 ### Replying To Emails
 
