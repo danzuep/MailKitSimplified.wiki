@@ -143,6 +143,33 @@ await imapReceiver.MonitorFolder.OnMessageArrival(ForwardMessageAsync).IdleAsync
 
 One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/master/Documentation/Examples/ImapIdleExample.cs)! It never used to be that easy.
 
+### Message Flags
+
+[Here's how to mark all incoming messages as "read"](https://github.com/jstedfast/MailKit#setting-message-flags-in-imap):
+```csharp
+var cancellationTokenSource = new CancellationTokenSource();
+using var imapReceiver = ImapReceiver.Create(ServerHost, ServerPort)
+    .SetCredential(Username, Password);
+await imapReceiver.MonitorFolder.OnMessageArrival(m =>
+    Console.WriteLine($"[{m.UniqueId}] - {m.Envelope.From} {m.NormalizedSubject}");
+    if (m.Folder.Access != FolderAccess.ReadWrite)
+        await m.Folder.OpenAsync(FolderAccess.ReadWrite);
+    if (!m.Flags.Value.HasFlag(MessageFlags.Seen))
+        await m.Folder.AddFlagsAsync(m.UniqueId, MessageFlags.Seen, true);
+}).IdleAsync(cancellationTokenSource.Token);
+```
+
+[Here's how to delete the first message in the Inbox](https://github.com/jstedfast/MailKit#deleting-messages-in-imap):
+```csharp
+var mailFolder = await imapReceiver.ConnectMailFolderAsync();
+_ = await mailFolder.OpenAsync(FolderAccess.ReadWrite, cancellationToken).ConfigureAwait(false);
+var messageSummaries = await imapReceiver.ReadMail.Take(1).GetMessageSummariesAsync();
+var uniqueId = filteredSummaries.Single().UniqueId;
+await mailFolder.AddFlagsAsync(uniqueId, MessageFlags.Deleted, silent: true);
+await mailFolder.ExpungeAsync();
+await mailFolder.CloseAsync(false, CancellationToken.None).ConfigureAwait(false);
+```
+
 ### Forwarding Emails
 
 Here's how to forward an email:
