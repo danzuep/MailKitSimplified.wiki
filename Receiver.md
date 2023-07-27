@@ -165,7 +165,8 @@ await imapReceiver.MonitorFolder
 ```csharp
 var mailFolder = await imapReceiver.ConnectMailFolderAsync();
 _ = await mailFolder.OpenAsync(FolderAccess.ReadWrite, cancellationToken).ConfigureAwait(false);
-var messageSummaries = await imapReceiver.ReadMail.Take(1).GetMessageSummariesAsync();
+var messageSummaries = await imapReceiver.ReadMail.Take(1)
+    .GetMessageSummariesAsync(MessageSummaryItems.Flags);
 var uniqueId = filteredSummaries.Single().UniqueId;
 await mailFolder.AddFlagsAsync(uniqueId, MessageFlags.Deleted, silent: true);
 await mailFolder.ExpungeAsync();
@@ -200,8 +201,10 @@ var mimeReply = mimeMessages.Single().GetReplyMessage("<p>Reply here.</p>", addR
 To only download the email parts you want to use:
 
 ```csharp
-var messageSummaries = await imapReceiver.ReadMail.Take(1).GetMessageSummariesAsync();
-var mimeReply = await messageSummaries.Single().GetReplyMessageAsync("<p>Reply here.</p>");
+var messageSummaries = await imapReceiver.ReadMail.Take(1)
+    .GetMessageSummariesAsync(MessageSummaryItems.All);
+var mimeReply = await messageSummaries.Single()
+    .GetReplyMessageAsync("<p>Reply here.</p>");
 mimeReply.From.Add(new MailboxAddress("", "from@localhost"));
 mimeReply.To.Add(new MailboxAddress("", "to@localhost"));
 ```
