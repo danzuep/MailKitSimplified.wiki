@@ -7,6 +7,13 @@ Package Manager Console: > `Install-Package MailKitSimplified.Receiver # -Versio
 
 .NET CLI Console: > `dotnet add package MailKitSimplified.Receiver # --version x.x.x`
 
+Example:
+```ps
+cd ./MailKitSimplified/samples/ConsoleServiceExample
+dotnet add package MailKitSimplified.Receiver --version 2.4.8-tags-v2-4-8-eta0001
+../MailKitSimplified.ConsoleServiceExample.sln
+```
+
 ### Setup
 
 If you're not familiar with dependency injection then you can specify the IMAP host address like this:
