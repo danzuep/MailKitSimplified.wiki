@@ -42,7 +42,7 @@ var messageSummaries = await imapReceiver.ReadFrom("INBOX")
 To query the SMTP server and get unique IDs for the top 250 emails:
 
 ```csharp
-var messageSummaries = await imapReceiver.MailFolderReader.Query(SearchQuery.All)
+var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.All)
     .GetMessageSummariesAsync(MailFolderReader.CoreMessageItems);
 ```
 
@@ -165,7 +165,7 @@ await imapReceiver.MonitorFolder
 ```csharp
 var mailFolder = await imapReceiver.ConnectMailFolderAsync();
 _ = await mailFolder.OpenAsync(FolderAccess.ReadWrite, cancellationToken).ConfigureAwait(false);
-var messageSummaries = await imapReceiver.MailFolderReader.Query(SearchQuery.Seen)
+var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.Seen)
     .GetMessageSummariesAsync(MessageSummaryItems.Flags);
 var uniqueIds = messageSummaries.Select(m => m.UniqueId).OrderBy(u => u.Id).ToList();
 await mailFolder.AddFlagsAsync(uniqueIds, MessageFlags.Deleted, silent: true);
