@@ -42,8 +42,8 @@ var messageSummaries = await imapReceiver.ReadFrom("INBOX")
 To query the SMTP server and get unique IDs for the top 250 emails:
 
 ```csharp
-var uids = await imapReceiver.MailFolderClient
-    .SearchAsync(SearchQuery.All);
+var messageSummaries = await imapReceiver.MailFolderReader.Query(SearchQuery.All)
+    .GetMessageSummariesAsync(MailFolderReader.CoreMessageItems);
 ```
 
 Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
@@ -145,7 +145,7 @@ One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/mast
 
 ### Message Flags
 
-[Here's how to mark all incoming messages as "read"](https://github.com/jstedfast/MailKit#setting-message-flags-in-imap):
+[Here's how to mark all incoming messages as Seen](https://github.com/jstedfast/MailKit#setting-message-flags-in-imap):
 ```csharp
 var cancellationTokenSource = new CancellationTokenSource();
 using var imapReceiver = ImapReceiver.Create(ServerHost, ServerPort)
@@ -161,14 +161,14 @@ await imapReceiver.MonitorFolder
     }).IdleAsync(cancellationTokenSource.Token);
 ```
 
-[Here's how to delete the first message in the Inbox](https://github.com/jstedfast/MailKit#deleting-messages-in-imap):
+[Here's how to delete the first 250 Seen messages in the Inbox](https://github.com/jstedfast/MailKit#deleting-messages-in-imap):
 ```csharp
 var mailFolder = await imapReceiver.ConnectMailFolderAsync();
 _ = await mailFolder.OpenAsync(FolderAccess.ReadWrite, cancellationToken).ConfigureAwait(false);
-var messageSummaries = await imapReceiver.ReadMail.Take(1)
+var messageSummaries = await imapReceiver.MailFolderReader.Query(SearchQuery.Seen)
     .GetMessageSummariesAsync(MessageSummaryItems.Flags);
-var uniqueId = filteredSummaries.Single().UniqueId;
-await mailFolder.AddFlagsAsync(uniqueId, MessageFlags.Deleted, silent: true);
+var uniqueIds = messageSummaries.Select(m => m.UniqueId).OrderBy(u => u.Id).ToList();
+await mailFolder.AddFlagsAsync(uniqueIds, MessageFlags.Deleted, silent: true);
 await mailFolder.ExpungeAsync();
 await mailFolder.CloseAsync(false, CancellationToken.None).ConfigureAwait(false);
 ```
