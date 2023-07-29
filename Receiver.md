@@ -154,31 +154,18 @@ One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/mast
 
 [Here's how to mark all incoming messages as Seen](https://github.com/jstedfast/MailKit#setting-message-flags-in-imap):
 ```csharp
-var cancellationTokenSource = new CancellationTokenSource();
-using var imapReceiver = ImapReceiver.Create(ServerHost, ServerPort)
-    .SetCredential(Username, Password);
 await imapReceiver.MonitorFolder
-    .SetMessageSummaryItems(MessageSummaryItems.Envelope | MessageSummaryItems.Flags)
-    .OnMessageArrival(m =>
-        Console.WriteLine($"[{m.UniqueId}] - {m.Envelope.From} {m.NormalizedSubject}");
-        if (m.Folder.Access != FolderAccess.ReadWrite)
-            await m.Folder.OpenAsync(FolderAccess.ReadWrite);
-        if (!m.Flags.Value.HasFlag(MessageFlags.Seen))
-            await m.Folder.AddFlagsAsync(m.UniqueId, MessageFlags.Seen, true);
-    }).IdleAsync(cancellationTokenSource.Token);
+	.OnMessageArrival(m => m.AddFlagsAsync(MessageFlags.Seen))
+	.IdleAsync(); //cancellationToken
 ```
+Adding flags to a message summary now also checks to make sure the folder is open and writeable.
 
 [Here's how to delete the first 250 Seen messages in the Inbox](https://github.com/jstedfast/MailKit#deleting-messages-in-imap):
 ```csharp
-var mailFolder = await imapReceiver.ConnectMailFolderAsync();
-_ = await mailFolder.OpenAsync(FolderAccess.ReadWrite, cancellationToken).ConfigureAwait(false);
-var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.Seen)
-    .GetMessageSummariesAsync(MessageSummaryItems.Flags);
-var uniqueIds = messageSummaries.Select(m => m.UniqueId).OrderBy(u => u.Id).ToList();
-await mailFolder.AddFlagsAsync(uniqueIds, MessageFlags.Deleted, silent: true);
-await mailFolder.ExpungeAsync();
-await mailFolder.CloseAsync(false, CancellationToken.None).ConfigureAwait(false);
+var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.Seen).GetMessageSummariesAsync();
+await imapReceiver.AddFlagsAsync(messageSummaries.Select(m => m.UniqueId), MessageFlags.Deleted, silent: true);
 ```
+If there's a delete flag then it calls the Expunge method internally.
 
 ### Forwarding Emails
 
