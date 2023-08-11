@@ -205,6 +205,17 @@ mimeReply.To.Add(new MailboxAddress("", "to@localhost"));
 
 One line of code instead of [238](https://github.com/jstedfast/MimeKit/blob/master/FAQ.md#q-how-do-i-reply-to-a-message)! It never used to be that easy.
 
+### Download MimeMessage
+
+You can easily save any email and use it again later as a template.
+
+```cs
+var mimeMessage = await messageSummary.GetMimeMessageAsync(cancellationToken);
+string downloadFilePath = Path.GetFullPath(filePath);
+await MimeMessageReader.Create(mimeMessage).SetLogger(_loggerFactory)
+    .SaveAsync(downloadFilePath, false, cancellationToken);
+```
+
 ### See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
