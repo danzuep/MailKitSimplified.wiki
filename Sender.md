@@ -109,6 +109,31 @@ That's how sending an email can become as simple as one line of code.
 await _writeEmail.To("test@localhost").SendAsync();
 ```
 
+### Templates
+
+You can load any MimeMessage email and use it as a template.
+
+Here's two different ways of sending the same email template to three different people:
+
+```cs
+var template = smtpSender.WriteEmail
+    .From("from@example.com")
+    .Subject("Hello World")
+    .SaveTemplate();
+await template.To("person1@example.com").SendAsync();
+await template.To("person2@example.com").SendAsync();
+//await template.SaveTemplateAsync(emlFilePath);
+```
+
+If you have an existing email you want to download and use you can do this:
+
+```cs
+var writer = await smtpSender.WithTemplateAsync(emlFilePath);
+await writer.To("person3@example.com").SendAsync();
+```
+
+The way to download a template can be found in the [receiver section](https://github.com/danzuep/MailKitSimplified/wiki/Receiver#download-mimemessage).
+
 ### See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Receiver wiki](https://github.com/danzuep/MailKitSimplified/wiki/Receiver)
