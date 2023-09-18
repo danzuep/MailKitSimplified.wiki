@@ -1,7 +1,16 @@
 
-## Dependency Injection
 
-### MailKitSimplified.Sender
+
+
+#
+
+
+
+
+
+
+
+## MailKitSimplified.Sender
 
 [Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
 
@@ -62,7 +71,7 @@ That's how sending an email can become as simple as one line of code.
 await _writeEmail.To("test@localhost").SendAsync();
 ```
 
-### MailKitSimplified.Receiver
+## MailKitSimplified.Receiver
 
 [Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
 
