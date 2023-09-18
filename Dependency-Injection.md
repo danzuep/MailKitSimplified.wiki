@@ -1,15 +1,3 @@
-
-
-
-
-#
-
-
-
-
-
-
-
 ## MailKitSimplified.Sender
 
 [Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
