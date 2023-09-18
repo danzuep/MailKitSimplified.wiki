@@ -1,4 +1,4 @@
-### Installation [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Receiver.svg)](https://nuget.org/packages/MailKitSimplified.Receiver) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Receiver.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Receiver)
+## Installation [![NuGet](https://img.shields.io/nuget/v/MailKitSimplified.Receiver.svg)](https://nuget.org/packages/MailKitSimplified.Receiver) [![Downloads](https://img.shields.io/nuget/dt/MailKitSimplified.Receiver.svg?style=flat-square)](https://www.nuget.org/packages/MailKitSimplified.Receiver)
 
 Package Manager Console: > `Install-Package MailKitSimplified.Receiver # -Version x.x.x`
 
@@ -10,7 +10,7 @@ cd ./MailKitSimplified/samples/ConsoleServiceExample
 dotnet add package MailKitSimplified.Receiver --version 2.4.8-tags-v2-4-8-eta0001
 ../MailKitSimplified.ConsoleServiceExample.sln
 ```
-### Setup
+## Setup
 
 Receiving emails can be as simple as one line of code if you specify IMAP options in `appsettings.json`, read how to do that in the [dependency injection wiki](https://github.com/danzuep/MailKitSimplified/wiki/Dependency-Injection#receiver).
 
@@ -29,7 +29,7 @@ using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
 
 An email receiver must have a IMAP host address and a network credential, leaving out the port number will normally choose the right port automatically (e.g. 143 or 993). Use SetProtocolLog("console") to quickly debug with detailed logging to the console.
 
-### Receiving Mail
+## Receiving Mail
 
 To download full emails with attachments and everything: 
 
@@ -59,7 +59,7 @@ Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_Me
 
 Further examples (how to set up MailKit IMAP server logs etc.) can be found in the [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples) and [tests](https://github.com/danzuep/MailKitSimplified/tree/main/tests/MailKitSimplified.Receiver.Tests) folders on [GitHub](https://github.com/danzuep/MailKitSimplified).
 
-### Mail Folder Idle Monitor
+## Mail Folder Idle Monitor
 
 To asynchronously monitor the mail folder for incoming messages:
 
@@ -79,7 +79,7 @@ await imapReceiver.MonitorFolder.OnMessageArrival(ForwardMessageAsync).IdleAsync
 
 One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/master/Documentation/Examples/ImapIdleExample.cs)! It never used to be that easy.
 
-### Message Flags
+## Message Flags
 
 [Here's how to mark all incoming messages as Seen](https://github.com/jstedfast/MailKit#setting-message-flags-in-imap):
 ```csharp
@@ -96,7 +96,7 @@ await imapReceiver.MailFolderClient.DeleteMessagesAsync(messageSummaries); //can
 ```
 If there's a delete flag then it calls the Expunge method internally.
 
-### Forwarding Emails
+## Forwarding Emails
 
 Here's how to forward an email:
 
@@ -112,7 +112,7 @@ async Task ForwardMessageAsync(IMessageSummary messageSummary)
 }
 ```
 
-### Replying To Emails
+## Replying To Emails
 
 Here's how to download an email and reply to it:
 
@@ -134,7 +134,7 @@ mimeReply.To.Add(new MailboxAddress("", "to@localhost"));
 
 One line of code instead of [238](https://github.com/jstedfast/MimeKit/blob/master/FAQ.md#q-how-do-i-reply-to-a-message)! It never used to be that easy.
 
-### Download MimeMessage
+## Download MimeMessage
 
 You can easily save any email and use it again later as a template.
 
@@ -145,7 +145,7 @@ await MimeMessageReader.Create(mimeMessage).SetLogger(_loggerFactory)
     .SaveAsync(downloadFilePath, false, cancellationToken);
 ```
 
-### See Also
+## See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
  * [IMAP test environment](https://github.com/rnwood/smtp4dev)
