@@ -131,3 +131,40 @@ That's how receiving emails can become as simple as one line of code.
 ```csharp
 var mimeMessages = await _readMail.Take(10).GetMimeMessagesAsync();
 ```
+
+## ImapReceiverFactory
+
+Assuming you've followed the Receiver instructions above, add the following in appsettings.json:
+
+```json
+{
+  "Mailbox": {
+    "EmailReceivers": [
+      {
+        "MailFolderName": "INBOX",
+        "ImapHost": "localhost"
+      }
+    ]
+  }
+}
+```
+
+## MailFolderMonitorFactory
+
+Assuming you've followed the Receiver instructions above, add the following in appsettings.json:
+
+```json
+{
+  "Mailbox": {
+    "FolderMonitors": [
+      {
+        "EmailReceiver": {
+          "MailFolderName": "INBOX",
+          "ImapHost": "localhost"
+        },
+        "IgnoreExistingMailOnConnect": false
+      }
+    ]
+  }
+}
+```
