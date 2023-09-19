@@ -46,10 +46,8 @@ Now you can use the fully configured ISmtpSender or IEmailWriter anywhere you wa
 public class EmailService
 {
     private readonly IEmailWriter _writeEmail;
-
-    public EmailService(IEmailWriter writeEmail) {
+    public EmailService(IEmailWriter writeEmail) =>
         _writeEmail = writeEmail;
-    }
 }
 ```
 
@@ -119,10 +117,8 @@ Now you can use the fully configured IImapReceiver, IMailFolderReader, or IMailR
 public class EmailService
 {
     private readonly IMailFolderReader _readMail;
-
-    public EmailService(IMailFolderReader readMail) {
+    public EmailService(IMailFolderReader readMail) =>
         _readMail = readMail;
-    }
 }
 ```
 
