@@ -71,7 +71,7 @@ await new MailFolderMonitor(imapReceiver).SetMessageSummaryItems(MessageSummaryI
     .IdleAsync();
 ```
 
-The values shown above are the default method override values, the de-factro FolderMonitorOptions are UniqueId, false, 9, and 3 respectively. If you're happy with the latter then using MailFolderMonitor is even easier:
+The values shown above are the default method override values, the de-facto FolderMonitorOptions are UniqueId, false, 9, and 3 respectively. If you're happy with the latter then using MailFolderMonitor is even easier:
 
 ```csharp
 await imapReceiver.MonitorFolder.OnMessageArrival(ForwardMessageAsync).IdleAsync();
