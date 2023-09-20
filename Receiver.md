@@ -10,6 +10,7 @@ cd ./MailKitSimplified/samples/ConsoleServiceExample
 dotnet add package MailKitSimplified.Receiver --version 2.6.0
 ../MailKitSimplified.ConsoleServiceExample.sln
 ```
+
 ## Setup
 
 Receiving emails can be as simple as one line of code if you specify IMAP options in `appsettings.json`, read how to do that in the [dependency injection wiki](https://github.com/danzuep/MailKitSimplified/wiki/Dependency-Injection#receiver).
