@@ -1,14 +1,52 @@
-
 ```mermaid
-mindmap
-  root((Email with MailKitSimplified))
-    SmtpSender
-      EmailWriter - fluent emails
-    ImapReceiver / ImapReceiverFactory
-      MailFolderClient
-      MailFolderReader
-      MailFolderMonitor / MailFolderMonitorFactory
-      MailReader
+classDiagram
+    SmtpSender --> EmailWriter
+    ImapReceiver --> MailFolderClient
+    ImapReceiver --> MailFolderReader
+    ImapReceiver --> MailFolderMonitor
+    class SmtpSender{
+      +ISmtpClient SmtpClient
+      +IEmailWriter WriteEmail
+      +Task SendAsync()
+      +Task TrySendAsync()
+    }
+    class EmailWriter{
+      +MimeMessage MimeMessage
+      +IEmailWriter From()
+      +IEmailWriter To()
+      +IEmailWriter BodyHtml()
+      +IEmailWriter Attach()
+    }
+    class MailReader{
+      +MimeMessage MimeMessage
+    }
+    class ImapReceiver{
+      +IImapClient ImapClient
+      +IMailFolderReader ReadMail
+      +IMailFolderMonitor MonitorFolder
+      +IMailFolderClient MailFolderClient
+      +ValueTask<IMailFolder> ConnectMailFolderAsync()
+    }
+    class MailFolderClient{
+      +Lazy<IMailFolder> SentFolder
+      +Task<UniqueId> MoveToAsync()
+      +Task<UniqueId> AppendSentMessageAsync()
+    }
+    class MailFolderReader{
+      +IMailReader Skip()
+      +IMailReader Take()
+      +IMailReader Query()
+      +IMailReader Range()
+      +IMailReader Items()
+      +Task GetMessageSummariesAsync()
+      +Task GetMimeMessagesAsync()
+      +Task GetMimeMessagesEnvelopeBodyAsync()
+    }
+    class MailFolderMonitor{
+      +IMailFolderMonitor OnMessageArrival()
+      +IMailFolderMonitor OnMessageDeparture()
+      +Task IdleAsync()
+    }
 ```
 
 # MailKitSimplified [![Code Size](https://img.shields.io/github/languages/code-size/danzuep/MailKitSimplified)](https://github.com/danzuep/MailKitSimplified)
