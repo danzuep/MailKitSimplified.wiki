@@ -7,7 +7,7 @@ Package Manager Console: > `Install-Package MailKitSimplified.Receiver # -Versio
 Example:
 ```ps
 cd ./MailKitSimplified/samples/ConsoleServiceExample
-dotnet add package MailKitSimplified.Receiver --version 2.4.8-tags-v2-4-8-eta0001
+dotnet add package MailKitSimplified.Receiver --version 2.6.0
 ../MailKitSimplified.ConsoleServiceExample.sln
 ```
 ## Setup
