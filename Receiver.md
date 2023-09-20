@@ -41,18 +41,19 @@ var mimeMessages = await imapReceiver.ReadMail
 
 The Skip() and Take() methods are optional, but they allow you to specify a range of message instead of potentially downloading thousands of emails, something that could take a very long time. You should always use a CancellationToken, especially if you don't set Take to a small number.
 
-To just download the email parts you want to use (UniqueId is very fast so all results are returned):
+To just download the email parts you want to use (UniqueId is included by default and very small so all results are returned):
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadFrom("INBOX")
-    .GetMessageSummariesAsync(MessageSummaryItems.UniqueId);
+    .GetMessageSummariesAsync();
 ```
 
 To query the SMTP server and get unique IDs for the top 250 emails:
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.All)
-    .GetMessageSummariesAsync(MailFolderReader.CoreMessageItems);
+    .Items(MailFolderReader.CoreMessageItems)
+    .GetMessageSummariesAsync();
 ```
 
 Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
@@ -125,7 +126,8 @@ To only download the email parts you want to use:
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadMail.Take(1)
-    .GetMessageSummariesAsync(MessageSummaryItems.All);
+    .Items(MessageSummaryItems.All)
+    .GetMessageSummariesAsync();
 var mimeReply = await messageSummaries.Single()
     .GetReplyMessageAsync("<p>Reply here.</p>");
 mimeReply.From.Add(new MailboxAddress("", "from@localhost"));
