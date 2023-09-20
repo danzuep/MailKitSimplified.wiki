@@ -17,9 +17,6 @@ classDiagram
       +IEmailWriter BodyHtml()
       +IEmailWriter Attach()
     }
-    class MailReader{
-      +MimeMessage MimeMessage
-    }
     class ImapReceiver{
       +IImapClient ImapClient
       +IMailFolderReader ReadMail
@@ -46,6 +43,14 @@ classDiagram
       +IMailFolderMonitor OnMessageArrival()
       +IMailFolderMonitor OnMessageDeparture()
       +Task IdleAsync()
+    }
+    class MimeMessageReader{
+      +MimeMessage MimeMessage
+      +string BodyText
+      +IEnumerable<string> AttachmentNames
+      +Task DownloadAllAttachmentsAsync()
+      +Task SaveAsync()
+      +string ToString()
     }
 ```
 
