@@ -42,22 +42,23 @@ var mimeMessages = await imapReceiver.ReadMail
 
 The Skip() and Take() methods are optional, but they allow you to specify a range of messages instead of potentially downloading thousands of emails, something that could take a very long time. You should always use a CancellationToken, especially if you don't set Take to a small number.
 
-To just download the email parts you want to use (UniqueId is included by default and very small so all results are returned):
+To query the SMTP server and get the top 250 emails:
+
+```csharp
+var mimeMessages = await imapReceiver.ReadMail
+    .Query(SearchQuery.All)
+    .GetMimeMessagesAsync();
+```
+
+To just download the email parts you want to use for all results:
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadFrom("INBOX")
-    .GetMessageSummariesAsync();
-```
-
-To query the SMTP server and get unique IDs for the top 250 emails:
-
-```csharp
-var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.All)
     .Items(MailFolderReader.CoreMessageItems)
     .GetMessageSummariesAsync();
 ```
 
-Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
+UniqueId is always included in the summary. Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
 
 If you want a specific email ID or a range of IDs you can use the Range method (batch example shown below):
 ```csharp
