@@ -120,7 +120,9 @@ Here's how to download an email and reply to it:
 
 ```csharp
 var mimeMessages = await _imapReceiver.ReadMail.Take(1).GetMimeMessagesAsync();
-var mimeReply = mimeMessages.Single().GetReplyMessage("<p>Reply here.</p>", addRecipients: true);
+var mimeReply = mimeMessages.Single()
+    .GetReplyMessage("<p>Reply here.</p>", addRecipients: true)
+    .From("noreply@example.com");
 ```
 
 To only download the email parts you want to use:
