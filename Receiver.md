@@ -40,7 +40,23 @@ var mimeMessages = await imapReceiver.ReadMail
     .GetMimeMessagesAsync();
 ```
 
-The Skip() and Take() methods are optional, but they allow you to specify a range of message instead of potentially downloading thousands of emails, something that could take a very long time. You should always use a CancellationToken, especially if you don't set Take to a small number.
+The Skip() and Take() methods are optional, but they allow you to specify a range of messages instead of potentially downloading thousands of emails, something that could take a very long time. You should always use a CancellationToken, especially if you don't set Take to a small number.
+
+If you want a specific email ID or a range of IDs you can use the Range method (batch example shown below):
+```csharp
+var reader = imapReceiver.ReadMail.Range(UniqueId.MinValue, batchSize);
+IList<IMessageSummary> messageSummaries;
+do
+{
+    messageSummaries = await reader.Items(filter)
+        .GetMessageSummariesAsync(cancellationToken);
+    foreach (var messageSummary in messageSummaries)
+    {
+        await ProcessMessage(messageSummary, cancellationToken);
+    }
+}
+while (messageSummaries.Count > 0);
+```
 
 To just download the email parts you want to use (UniqueId is included by default and very small so all results are returned):
 
@@ -116,10 +132,10 @@ async Task ForwardMessageAsync(IMessageSummary messageSummary)
 
 ## Replying To Emails
 
-Here's how to download an email and reply to it:
+Here's how to download only the newest email and reply to it:
 
 ```csharp
-var mimeMessages = await _imapReceiver.ReadMail.Take(1).GetMimeMessagesAsync();
+var mimeMessages = await _imapReceiver.ReadMail.Top(1).GetMimeMessagesAsync();
 var mimeReply = mimeMessages.Single()
     .GetReplyMessage("<p>Reply here.</p>", addRecipients: true)
     .From("noreply@example.com");
@@ -128,7 +144,7 @@ var mimeReply = mimeMessages.Single()
 To only download the email parts you want to use:
 
 ```csharp
-var messageSummaries = await imapReceiver.ReadMail.Take(1)
+var messageSummaries = await imapReceiver.ReadMail.Top(1)
     .Items(MessageSummaryItems.All)
     .GetMessageSummariesAsync();
 var mimeReply = await messageSummaries.Single()
