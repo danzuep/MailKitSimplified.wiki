@@ -42,22 +42,6 @@ var mimeMessages = await imapReceiver.ReadMail
 
 The Skip() and Take() methods are optional, but they allow you to specify a range of messages instead of potentially downloading thousands of emails, something that could take a very long time. You should always use a CancellationToken, especially if you don't set Take to a small number.
 
-If you want a specific email ID or a range of IDs you can use the Range method (batch example shown below):
-```csharp
-var reader = imapReceiver.ReadMail.Range(UniqueId.MinValue, batchSize);
-IList<IMessageSummary> messageSummaries;
-do
-{
-    messageSummaries = await reader.Items(filter)
-        .GetMessageSummariesAsync(cancellationToken);
-    foreach (var messageSummary in messageSummaries)
-    {
-        await ProcessMessage(messageSummary, cancellationToken);
-    }
-}
-while (messageSummaries.Count > 0);
-```
-
 To just download the email parts you want to use (UniqueId is included by default and very small so all results are returned):
 
 ```csharp
@@ -74,6 +58,22 @@ var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.All)
 ```
 
 Other useful [MessageSummaryItems](http://www.mimekit.net/docs/html/T_MailKit_MessageSummaryItems.htm) to know about are Size, InternalDate, Envelope, and BodyStructure.
+
+If you want a specific email ID or a range of IDs you can use the Range method (batch example shown below):
+```csharp
+var reader = imapReceiver.ReadMail.Range(UniqueId.MinValue, batchSize);
+IList<IMessageSummary> messageSummaries;
+do
+{
+    messageSummaries = await reader.Items(filter)
+        .GetMessageSummariesAsync(cancellationToken);
+    foreach (var messageSummary in messageSummaries)
+    {
+        await ProcessMessage(messageSummary, cancellationToken);
+    }
+}
+while (messageSummaries.Count > 0);
+```
 
 Further examples (how to set up MailKit IMAP server logs etc.) can be found in the [samples](https://github.com/danzuep/MailKitSimplified/tree/main/samples) and [tests](https://github.com/danzuep/MailKitSimplified/tree/main/tests/MailKitSimplified.Receiver.Tests) folders on [GitHub](https://github.com/danzuep/MailKitSimplified).
 
