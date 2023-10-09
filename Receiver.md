@@ -7,7 +7,7 @@ Package Manager Console: > `Install-Package MailKitSimplified.Receiver # -Versio
 Example:
 ```ps
 cd ./MailKitSimplified/samples/ConsoleServiceExample
-dotnet add package MailKitSimplified.Receiver --version 2.6.0
+dotnet add package MailKitSimplified.Receiver --version 2.7.0
 ../MailKitSimplified.ConsoleServiceExample.sln
 ```
 
@@ -54,7 +54,7 @@ To just download the email parts you want to use for all results:
 
 ```csharp
 var messageSummaries = await imapReceiver.ReadFrom("INBOX")
-    .Items(MailFolderReader.CoreMessageItems)
+    .ItemsForMimeMessages()
     .GetMessageSummariesAsync();
 ```
 
