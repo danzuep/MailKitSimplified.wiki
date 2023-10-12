@@ -57,6 +57,19 @@ That's how sending an email can become as simple as one line of code.
 await _writeEmail.To("test@localhost").SendAsync();
 ```
 
+### Manual Setup
+
+This is not recommended, but if you wanted to manually add configuration settings with Microsoft.Extensions.Configuration.Json and Microsoft.Extensions.Logging.Console/Debug you could do this:
+
+```csharp
+using Microsoft.Extensions.Configuration;
+
+using var loggerFactory = LoggerFactory.Create(_ => _.SetMinimumLevel(LogLevel.Trace).AddDebug().AddConsole());
+var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+var emailSenderOptions = configuration.GetRequiredSection(EmailSenderOptions.SectionName).Get<EmailSenderOptions>();
+using var smtpSender = SmtpSender.Create(emailSenderOptions).SetLogger(loggerFactory);
+```
+
 ## Receiver
 
 [Dependency Injection](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage#register-services-for-di) is recommended over manual setup as the built-in garbage collector will handle lifetime and disposal.
@@ -126,6 +139,29 @@ That's how receiving emails can become as simple as one line of code.
 
 ```csharp
 var mimeMessages = await _readMail.Take(10).GetMimeMessagesAsync();
+```
+
+### Manual Setup
+
+This is not recommended, but if you wanted to manually add configuration settings with Microsoft.Extensions.Configuration.Json and Microsoft.Extensions.Logging.Console/Debug you could do this:
+
+```csharp
+using Microsoft.Extensions.Configuration;
+
+var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+var emailReceiverOptions = configuration.GetRequiredSection(EmailReceiverOptions.SectionName).Get<EmailReceiverOptions>();
+
+using var loggerFactory = LoggerFactory.Create(_ => _.SetMinimumLevel(LogLevel.Trace).AddDebug().AddConsole());
+var logger = loggerFactory.CreateLogger<Program>();
+```
+
+```csharp
+using Microsoft.Extensions.Configuration;
+
+using var loggerFactory = LoggerFactory.Create(_ => _.SetMinimumLevel(LogLevel.Trace).AddDebug().AddConsole());
+var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+var emailReceiverOptions = configuration.GetRequiredSection(EmailReceiverOptions.SectionName).Get<EmailReceiverOptions>();
+using var imapReceiver = ImapReceiver.Create(emailReceiverOptions).SetLogger(loggerFactory);
 ```
 
 ## ImapReceiverFactory
