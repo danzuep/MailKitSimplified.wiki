@@ -62,7 +62,10 @@ await _writeEmail.To("test@localhost").SendAsync();
 This is not recommended, but if you wanted to manually add configuration settings with Microsoft.Extensions.Configuration.Json and Microsoft.Extensions.Logging.Console/Debug you could do this:
 
 ```csharp
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
+using MailKitSimplified.Sender.Models;
+using MailKitSimplified.Sender.Services;
 
 using var loggerFactory = LoggerFactory.Create(_ => _.SetMinimumLevel(LogLevel.Trace).AddDebug().AddConsole());
 var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
@@ -146,17 +149,10 @@ var mimeMessages = await _readMail.Take(10).GetMimeMessagesAsync();
 This is not recommended, but if you wanted to manually add configuration settings with Microsoft.Extensions.Configuration.Json and Microsoft.Extensions.Logging.Console/Debug you could do this:
 
 ```csharp
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
-
-var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-var emailReceiverOptions = configuration.GetRequiredSection(EmailReceiverOptions.SectionName).Get<EmailReceiverOptions>();
-
-using var loggerFactory = LoggerFactory.Create(_ => _.SetMinimumLevel(LogLevel.Trace).AddDebug().AddConsole());
-var logger = loggerFactory.CreateLogger<Program>();
-```
-
-```csharp
-using Microsoft.Extensions.Configuration;
+using MailKitSimplified.Receiver.Models;
+using MailKitSimplified.Receiver.Services;
 
 using var loggerFactory = LoggerFactory.Create(_ => _.SetMinimumLevel(LogLevel.Trace).AddDebug().AddConsole());
 var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
