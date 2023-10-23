@@ -25,7 +25,10 @@ classDiagram
       +ValueTask<IMailFolder> ConnectMailFolderAsync()
     }
     class MailFolderClient{
-      +Lazy<IMailFolder> SentFolder
+      +IMailFolder SentFolder
+      +IMailFolder DraftsFolder
+      +IMailFolder JunkFolder
+      +IMailFolder TrashFolder
       +Task<UniqueId> MoveToAsync()
       +Task<UniqueId> AppendSentMessageAsync()
     }
