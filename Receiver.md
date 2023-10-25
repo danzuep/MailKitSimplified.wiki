@@ -167,6 +167,15 @@ await MimeMessageReader.Create(mimeMessage).SetLogger(_loggerFactory)
     .SaveAsync(downloadFilePath, false, cancellationToken);
 ```
 
+## Custom Authentication
+
+You can use [OAuth2.0](http://www.mimekit.net/docs/html/T_MailKit_Security_SaslMechanismOAuth2.htm) or other Simple Authentication and Security Layer (SASL) mechanisms for [Exchange](https://github.com/jstedfast/MailKit/blob/master/ExchangeOAuth2.md) and [Gmail](https://github.com/jstedfast/MailKit/blob/master/GMailOAuth2.md) etc.
+
+```cs
+using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
+    .SetCustomAuthentication(async (client) => await client.AuthenticateAsync(oauth2));
+```
+
 ## See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
