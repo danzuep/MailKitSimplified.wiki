@@ -176,6 +176,13 @@ using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
     .SetCustomAuthentication(async (client) => await client.AuthenticateAsync(oauth2));
 ```
 
+Sometimes it's easier just to disable OAuth2.0 for testing.
+
+```cs
+using var imapReceiver = ImapReceiver.Create("localhost:143")
+.RemoveAuthenticationMechanism("XOAUTH2");
+```
+
 ## See Also
  * [MailKitSimplified wiki homepage](https://github.com/danzuep/MailKitSimplified/wiki/Home)
  * [MailKitSimplified.Sender wiki](https://github.com/danzuep/MailKitSimplified/wiki/Sender)
