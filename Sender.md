@@ -89,7 +89,7 @@ Sometimes it's easier just to disable OAuth2.0 for testing.
 
 ```cs
 using var smtpSender = SmtpSender.Create("localhost:25")
-.RemoveAuthenticationMechanism("XOAUTH2");
+    .RemoveAuthenticationMechanism("XOAUTH2");
 ```
 
 ## See Also
