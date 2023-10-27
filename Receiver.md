@@ -25,7 +25,7 @@ If you're not familiar with dependency injection then you can specify how to con
 using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
     .SetCredential("user@example.com", "App1icati0nP455w0rd")
     .SetProtocolLog("Logs/ImapClient.txt")
-    .SetFolder("INBOX/My Subfolder");
+    .SetFolder("INBOX/My Subfolder", FolderAccess.ReadOnly);
 ```
 
 An email receiver must have a IMAP host address and a network credential, leaving out the port number will normally choose the right port automatically (e.g. 143 or 993). Use SetProtocolLog("console") to quickly debug with detailed logging to the console.
