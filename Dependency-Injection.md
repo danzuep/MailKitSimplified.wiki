@@ -104,8 +104,12 @@ Add the following in appsettings.json (check Properties -> Copy to Output Direct
 {
   "EmailReceiver": {
     "MailFolderName": "INBOX",
+    //"MailFolderAccess": "ReadOnly",
     "ImapHost": "imap.example.com",
     "ImapPort": 993,
+    //"SocketOptions": "None",
+    //"CapabilitiesToRemove": "None",
+    //"Timeout": "00:01:00",
     "ImapCredential": {
       "UserName": "user@example.com",
       "Password": "App1icati0nP455w0rd"
@@ -169,7 +173,7 @@ Assuming you've followed the Receiver instructions above, add the following in a
   "Mailbox": {
     "EmailReceivers": [
       {
-        "MailFolderName": "INBOX",
+        "MailFolderNames": [ "INBOX" ],
         "ImapHost": "localhost"
       }
     ]
