@@ -103,12 +103,12 @@ Add the following in appsettings.json (check Properties -> Copy to Output Direct
 ```json
 {
   "EmailReceiver": {
-    "MailFolderName": "INBOX",
-    //"MailFolderAccess": "ReadOnly",
     "ImapHost": "imap.example.com",
     "ImapPort": 993,
-    //"SocketOptions": "None",
+    "MailFolderName": "INBOX",
+    //"MailFolderAccess": "ReadOnly",
     //"CapabilitiesToRemove": "None",
+    //"SocketOptions": "None",
     //"Timeout": "00:01:00",
     "ImapCredential": {
       "UserName": "user@example.com",
