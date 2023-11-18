@@ -108,7 +108,7 @@ await imapReceiver.MonitorFolder
 ```
 Adding flags to a message summary now also checks to make sure the folder is open and writeable.
 
-[Here's how to delete the first 250 Seen messages in the Inbox](https://github.com/jstedfast/MailKit#deleting-messages-in-imap) ([v2.5.1-alpha / RC1](https://www.nuget.org/packages/MailKitSimplified.Receiver/2.5.1-tags-v2-5-1-alp-0001)):
+[Here's how to delete the first 250 Seen messages in the Inbox](https://github.com/jstedfast/MailKit#deleting-messages-in-imap):
 ```csharp
 var messageSummaries = await imapReceiver.ReadMail.Query(SearchQuery.Seen).GetMessageSummariesAsync();
 await imapReceiver.MailFolderClient.DeleteMessagesAsync(messageSummaries); //cancellationToken
@@ -172,7 +172,8 @@ await MimeMessageReader.Create(mimeMessage).SetLogger(_loggerFactory)
 You can use [OAuth2.0](http://www.mimekit.net/docs/html/T_MailKit_Security_SaslMechanismOAuth2.htm) or other Simple Authentication and Security Layer (SASL) mechanisms for [Exchange](https://github.com/jstedfast/MailKit/blob/master/ExchangeOAuth2.md) and [Gmail](https://github.com/jstedfast/MailKit/blob/master/GMailOAuth2.md) etc.
 
 ```cs
-using var imapReceiver = ImapReceiver.Create("imap.example.com:993")
+using var imapReceiver = ImapReceiver.Create("outlook.office365.com")
+    .SetPort(993, SecureSocketOptions.SslOnConnect).SetLogger()
     .SetCustomAuthentication(async (client) => await client.AuthenticateAsync(oauth2));
 ```
 
