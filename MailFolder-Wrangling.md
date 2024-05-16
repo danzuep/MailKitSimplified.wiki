@@ -8,20 +8,20 @@ var destinationFolder = await mailFolderClient.GetFolderAsync([mailFolderName], 
 
 2.
 ```cs
-public async Task<IMailFolder> GetOrCreateMailFolderAsync(string mailFolderName, IMailFolder? baseFolder = null, CancellationToken cancellationToken = default)
+public async Task<IMailFolder> GetOrCreateMailFolderAsync(string mailFolderName, CancellationToken cancellationToken = default)
 {
-    if (baseFolder == null)
-        baseFolder = _imapReceiver.ImapClient.Inbox;
-    IMailFolder mailFolder;
+    var client = _imapReceiver.ImapClient;
+    var baseFolder = client.GetFolder(client.PersonalNamespaces[0]);
+    folder = baseFolder.GetSubfolders(false, CancellationToken.None).FirstOrDefault(x =>
+        mailFolderName.Equals(x.Name, StringComparison.OrdinalIgnoreCase));
     try
     {
-        mailFolder = await baseFolder.GetSubfolderAsync(mailFolderName, cancellationToken);
+        folder ??= await client.GetFolderAsync(mailFolderName, cancellationToken).ConfigureAwait(false);
     }
     catch (FolderNotFoundException)
     {
-        mailFolder = await baseFolder.CreateAsync(mailFolderName, isMessageFolder: true, cancellationToken);
+        folder = await baseFolder.CreateAsync(mailFolderName, isMessageFolder: true, cancellationToken);
     }
-    return mailFolder;
 }
 ```
 
