@@ -66,22 +66,10 @@ await _imapReceiver.MailFolderClient.DraftsFolder.AppendAsync(mimeMessage);
 
 ## Moving Mail Between Folders
 
-Here's one way:
-
 ```cs
 private async Task MoveToDestinationAsync(IMessageSummary messageSummary, string destinationFolderName, CancellationToken cancellationToken = default)
 {
-    IMailFolder destinationFolder;
-
-    try
-    {
-        destinationFolder = await messageSummary.Folder.GetSubfolderAsync(destinationFolderName, cancellationToken);
-    }
-    catch (FolderNotFoundException)
-    {
-        destinationFolder = await messageSummary.Folder.CreateAsync(destinationFolderName, isMessageFolder: true, cancellationToken);
-    }
-
+    var destinationFolder = await messageSummary.Folder.GetOrCreateSubfolderAsync(destinationFolderName, cancellationToken);
     await messageSummary.MoveToAsync(destinationFolder, cancellationToken);
 }
 ```
