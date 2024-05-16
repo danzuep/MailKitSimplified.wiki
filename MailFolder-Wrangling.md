@@ -43,3 +43,6 @@ private async Task MoveToDestinationAsync(IMessageSummary messageSummary, string
     await messageSummary.MoveToAsync(destinationFolder, cancellationToken);
 }
 ```
+
+4.
+`await _imapReceiver.MailFolderClient.DraftsFolder.AppendAsync(mimeMessage);`
