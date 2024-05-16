@@ -117,7 +117,7 @@ If there's a delete flag then it calls the Expunge method internally.
 
 ## Forwarding Emails
 
-Here's how to forward an email:
+Here's how to forward an email and add it to the Sent Mail folder:
 
 ```csharp
 async Task ForwardMessageAsync(IMessageSummary messageSummary)
@@ -128,6 +128,7 @@ async Task ForwardMessageAsync(IMessageSummary messageSummary)
     mimeForward.To.Add("to@example.com");
     _logger.LogInformation($"Reply: \r\n{mimeForward.HtmlBody}");
     await _smtpSender.SendAsync(mimeForward); //cancellationToken
+    await _imapReceiver.MailFolderClient.SentFolder.AppendAsync(mimeForward);
 }
 ```
 
