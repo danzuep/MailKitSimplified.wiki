@@ -1,4 +1,6 @@
-There's a few different ways of getting a MailFolder. Here are some:
+## Getting a MailFolder
+
+Here are a few different ways:
 
 1.
 ```cs
@@ -27,6 +29,32 @@ public async Task<IMailFolder> GetOrCreateMailFolderAsync(string mailFolderName,
 
 3.
 ```cs
+public static async Task<IMailFolder> GetOrCreateSubfolderAsync(this IMailFolder baseFolder, string mailFolderName, CancellationToken cancellationToken = default)
+{
+    IMailFolder mailFolder;
+    try
+    {
+        mailFolder = await baseFolder.GetSubfolderAsync(mailFolderName, cancellationToken);
+    }
+    catch (FolderNotFoundException)
+    {
+        mailFolder = await baseFolder.CreateAsync(mailFolderName, isMessageFolder: true, cancellationToken);
+    }
+    return mailFolder;
+}
+```
+
+## Adding Mail To A Folder
+
+```cs
+await _imapReceiver.MailFolderClient.DraftsFolder.AppendAsync(mimeMessage);
+```
+
+## Moving Mail Between Folders
+
+Here's one way:
+
+```cs
 private async Task MoveToDestinationAsync(IMessageSummary messageSummary, string destinationFolderName, CancellationToken cancellationToken = default)
 {
     IMailFolder destinationFolder;
@@ -43,6 +71,3 @@ private async Task MoveToDestinationAsync(IMessageSummary messageSummary, string
     await messageSummary.MoveToAsync(destinationFolder, cancellationToken);
 }
 ```
-
-4.
-`await _imapReceiver.MailFolderClient.DraftsFolder.AppendAsync(mimeMessage);`
