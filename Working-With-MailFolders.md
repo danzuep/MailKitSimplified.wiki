@@ -69,7 +69,7 @@ await _imapReceiver.MailFolderClient.DraftsFolder.AppendAsync(mimeMessage);
 ```cs
 private async Task MoveToDestinationAsync(IMessageSummary messageSummary, string destinationFolderName, CancellationToken cancellationToken = default)
 {
-    var destinationFolder = await messageSummary.Folder.GetOrCreateSubfolderAsync(destinationFolderName, cancellationToken);
+    var destinationFolder = await _imapReceiver.MailFolderClient.GetFolderAsync([destinationFolderName], cancellationToken);
     await messageSummary.MoveToAsync(destinationFolder, cancellationToken);
 }
 ```
