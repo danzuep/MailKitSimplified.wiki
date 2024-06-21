@@ -17,31 +17,12 @@ var mailFolder = await _imapReceiver.MailFolderClient.GetOrCreateFolderAsync(mai
 var mailFolder = await _imapReceiver.ImapClient.Inbox.GetOrCreateSubfolderAsync(mailFolderName, cancellationToken);
 ```
 
-4. (any release or pre-release after version 2.10.0)
+4. (version 2.10.0)
 ```cs
 var mailFolder = await messageSummary.Folder.GetOrCreateSubfolderAsync(mailFolderName, cancellationToken);
 ```
 
 5. (version 2.10.0 or below)
-```cs
-public async Task<IMailFolder> GetOrCreateFolderAsync(string mailFolderName, CancellationToken cancellationToken = default)
-{
-    var client = _imapReceiver.ImapClient;
-    var baseFolder = client.GetFolder(client.PersonalNamespaces[0]);
-    folder = baseFolder.GetSubfolders(false, CancellationToken.None).FirstOrDefault(x =>
-        mailFolderName.Equals(x.Name, StringComparison.OrdinalIgnoreCase));
-    try
-    {
-        folder ??= await client.GetFolderAsync(mailFolderName, cancellationToken).ConfigureAwait(false);
-    }
-    catch (FolderNotFoundException)
-    {
-        folder = await baseFolder.CreateAsync(mailFolderName, isMessageFolder: true, cancellationToken);
-    }
-}
-```
-
-6. (version 2.10.0 or below)
 ```cs
 public static async Task<IMailFolder> GetOrCreateSubfolderAsync(this IMailFolder baseFolder, string mailFolderName, CancellationToken cancellationToken = default)
 {
