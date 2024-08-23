@@ -85,8 +85,9 @@ To asynchronously monitor the mail folder for incoming messages:
 ```csharp
 await new MailFolderMonitor(imapReceiver).SetMessageSummaryItems(MessageSummaryItems.Envelope)
     .SetIgnoreExistingMailOnConnect(true).SetIdleMinutes(29).SetMaxRetries(1)
-    .OnMessageArrival((messageSummary) => OnArrivalAsync(messageSummary))
-    .OnMessageDeparture((messageSummary) => OnDepartureAsync(messageSummary))
+    .OnMessageArrival(OnArrivalAsync)
+    .OnMessageDeparture(OnDepartureAsync)
+    .OnMessageFlagsChanged(OnFlagsChangedAsync)
     .IdleAsync();
 ```
 
@@ -103,7 +104,7 @@ One line of code instead of [251](https://github.com/jstedfast/MailKit/blob/mast
 [Here's how to mark all incoming messages as Seen](https://github.com/jstedfast/MailKit#setting-message-flags-in-imap):
 ```csharp
 await imapReceiver.MonitorFolder
-	.OnMessageArrival(m => m.AddFlagsAsync(MessageFlags.Seen))
+	.OnMessageArrival((messageSummary) => messageSummary.AddFlagsAsync(MessageFlags.Seen))
 	.IdleAsync(); //cancellationToken
 ```
 Adding flags to a message summary now also checks to make sure the folder is open and writeable.
